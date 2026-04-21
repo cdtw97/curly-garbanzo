@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>CDTW Apps</title>
+    <style>
+        :root {
+            --bg: #f6f0e6;
+            --bg-accent: #efe5d3;
+            --panel: rgba(255, 251, 245, 0.88);
+            --panel-strong: #fffdf8;
+            --ink: #1f2d30;
+            --muted: #637173;
+            --accent: #0f766e;
+            --accent-strong: #0c5b55;
+            --highlight: #d97941;
+            --highlight-strong: #8f3b1b;
+            --highlight-soft: rgba(217, 121, 65, 0.14);
+            --teal-soft: rgba(15, 118, 110, 0.12);
+            --border: rgba(31, 45, 48, 0.12);
+            --shadow-lg: 0 28px 60px rgba(27, 44, 44, 0.14);
+            --shadow-md: 0 18px 34px rgba(31, 45, 48, 0.1);
+            --radius-lg: 28px;
+            --radius-md: 22px;
+            --radius-sm: 16px;
+            --content-max: 1220px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Trebuchet MS", "Lucida Sans Unicode", "Lucida Grande", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(217, 121, 65, 0.16), transparent 26%),
+                radial-gradient(circle at top right, rgba(15, 118, 110, 0.15), transparent 28%),
+                linear-gradient(180deg, #fbf7ef 0%, var(--bg) 42%, var(--bg-accent) 100%);
+            line-height: 1.5;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button,
+        input,
+        textarea,
+        select {
+            font: inherit;
+        }
+
+        .page-shell {
+            width: min(100%, var(--content-max));
+            margin: 0 auto;
+            padding: 1.25rem;
+        }
+
+        .topbar,
+        .panel,
+        .metric-card,
+        .app-card,
+        .nav-card {
+            border: 1px solid rgba(255, 255, 255, 0.74);
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(18px);
+        }
+
+        .topbar,
+        .panel {
+            background: var(--panel);
+        }
+
+        .topbar {
+            position: sticky;
+            top: 1rem;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: 0.95rem 1.1rem;
+            border-radius: 24px;
+            margin-bottom: 1.25rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+            min-width: 0;
+        }
+
+        .brand-mark {
+            display: inline-grid;
+            place-items: center;
+            width: 52px;
+            height: 52px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(217, 121, 65, 0.22), rgba(15, 118, 110, 0.18));
+            color: #fff9f2;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+        }
+
+        .brand-copy {
+            min-width: 0;
+        }
+
+        .eyebrow {
+            margin: 0 0 0.3rem;
+            color: var(--highlight);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        .brand-copy strong {
+            display: block;
+            font-size: 1rem;
+        }
+
+        .quick-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            justify-content: flex-end;
+        }
+
+        .quick-nav a {
+            padding: 0.7rem 1rem;
+            border-radius: 999px;
+            color: var(--muted);
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.48);
+            border: 1px solid rgba(31, 45, 48, 0.08);
+            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+        }
+
+        .quick-nav a:hover,
+        .quick-nav a:focus-visible {
+            background: rgba(15, 118, 110, 0.1);
+            color: var(--ink);
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .content-stack {
+            display: grid;
+            gap: 1.25rem;
+        }
+
+        .panel {
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .hero {
+            position: relative;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+            gap: 1.25rem;
+            background:
+                radial-gradient(circle at right top, rgba(217, 121, 65, 0.12), transparent 32%),
+                linear-gradient(180deg, rgba(255, 253, 248, 0.96) 0%, rgba(255, 250, 242, 0.92) 100%);
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            right: -5rem;
+            bottom: -5rem;
+            width: 14rem;
+            height: 14rem;
+            border-radius: 50%;
+            background: rgba(15, 118, 110, 0.08);
+            pointer-events: none;
+        }
+
+        .hero h1,
+        h2,
+        h3 {
+            margin: 0;
+            font-family: Georgia, "Times New Roman", serif;
+            line-height: 1.05;
+        }
+
+        .hero h1 {
+            font-size: clamp(2.3rem, 5vw, 4.25rem);
+            max-width: 12ch;
+        }
+
+        .hero p {
+            margin: 0;
+        }
+
+        .hero-copy {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 1rem;
+            align-content: start;
+        }
+
+        .hero-lede {
+            max-width: 60ch;
+            color: var(--muted);
+            font-size: 1.06rem;
+            line-height: 1.75;
+        }
+
+        .hero-actions,
+        .card-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.7rem;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 48px;
+            padding: 0.85rem 1.2rem;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-weight: 700;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .button:hover,
+        .button:focus-visible {
+            transform: translateY(-1px);
+            outline: none;
+        }
+
+        .button.primary {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-strong) 100%);
+            color: #f9f8f5;
+            box-shadow: 0 12px 20px rgba(15, 118, 110, 0.2);
+        }
+
+        .button.ghost {
+            background: rgba(255, 255, 255, 0.56);
+            color: var(--ink);
+            border-color: rgba(31, 45, 48, 0.12);
+        }
+
+        .hero-sidebar {
+            position: relative;
+            z-index: 1;
+            display: grid;
+            gap: 1rem;
+            align-content: start;
+        }
+
+        .hero-highlight,
+        .mini-metric {
+            background: rgba(255, 255, 255, 0.62);
+            border: 1px solid rgba(31, 45, 48, 0.08);
+            border-radius: 24px;
+            padding: 1.15rem;
+        }
+
+        .hero-highlight {
+            box-shadow: var(--shadow-md);
+        }
+
+        .hero-highlight h2 {
+            font-size: 1.4rem;
+            margin-bottom: 0.55rem;
+        }
+
+        .hero-highlight p,
+        .mini-metric span,
+        .panel-copy,
+        .app-card p,
+        .section-kicker,
+        .section-pill {
+            color: var(--muted);
+        }
+
+        .hero-highlight ul {
+            margin: 0.9rem 0 0;
+            padding-left: 1.1rem;
+            color: var(--muted);
+        }
+
+        .hero-highlight li + li {
+            margin-top: 0.55rem;
+        }
+
+        .mini-metric-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        .mini-metric span,
+        .metric-label,
+        .section-pill,
+        .app-tag {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .mini-metric strong,
+        .metric-value {
+            display: block;
+            margin-top: 0.35rem;
+            font-family: Georgia, "Times New Roman", serif;
+        }
+
+        .mini-metric strong {
+            font-size: 1.55rem;
+        }
+
+        .metric-grid,
+        .nav-grid,
+        .app-grid {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .metric-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .metric-card {
+            padding: 1.3rem;
+            border-radius: 26px;
+            background: linear-gradient(180deg, var(--panel-strong) 0%, rgba(251, 247, 239, 0.94) 100%);
+        }
+
+        .metric-value {
+            font-size: clamp(1.8rem, 3vw, 2.4rem);
+        }
+
+        .metric-copy {
+            margin: 0.35rem 0 0;
+            color: var(--muted);
+        }
+
+        .panel-heading {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.1rem;
+        }
+
+        .panel-heading h2 {
+            font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+        }
+
+        .nav-grid {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .nav-card {
+            display: grid;
+            gap: 0.8rem;
+            padding: 1.2rem;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.58);
+            transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .nav-card:hover,
+        .nav-card:focus-visible {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.74);
+            box-shadow: var(--shadow-lg);
+            outline: none;
+        }
+
+        .nav-card strong {
+            font-size: 1.05rem;
+        }
+
+        .nav-card span:last-child {
+            color: var(--highlight-strong);
+            font-weight: 700;
+        }
+
+        .section {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .section-header h2 {
+            font-size: clamp(1.75rem, 2.8vw, 2.35rem);
+        }
+
+        .section-kicker {
+            margin-top: 0.45rem;
+            max-width: 52ch;
+        }
+
+        .section-pill {
+            padding: 0.7rem 0.95rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.6);
+            border: 1px solid rgba(31, 45, 48, 0.08);
+            white-space: nowrap;
+        }
+
+        .app-grid {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .app-card {
+            position: relative;
+            display: grid;
+            gap: 1rem;
+            align-content: start;
+            min-height: 100%;
+            padding: 1.3rem;
+            border-radius: 26px;
+            background: rgba(255, 255, 255, 0.66);
+            transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .app-card:hover,
+        .app-card:focus-within {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .app-card::before {
+            content: "";
+            position: absolute;
+            inset: 0 0 auto;
+            height: 4px;
+            border-radius: 26px 26px 0 0;
+            background: linear-gradient(90deg, var(--accent) 0%, var(--highlight) 100%);
+        }
+
+        .app-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 0.9rem;
+        }
+
+        .app-mark {
+            display: inline-grid;
+            place-items: center;
+            width: 50px;
+            height: 50px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(15, 118, 110, 0.14), rgba(217, 121, 65, 0.18));
+            color: var(--accent-strong);
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            flex: 0 0 auto;
+        }
+
+        .app-tag {
+            color: var(--highlight-strong);
+        }
+
+        .app-copy {
+            display: grid;
+            gap: 0.55rem;
+        }
+
+        .app-copy h3 {
+            font-size: 1.4rem;
+        }
+
+        .app-copy p {
+            margin: 0;
+            line-height: 1.7;
+        }
+
+        .card-actions .button {
+            flex: 1 1 0;
+        }
+
+        .card-actions .button.compact {
+            min-height: 44px;
+            padding: 0.75rem 1rem;
+        }
+
+        .footer-note {
+            text-align: center;
+            color: var(--muted);
+            padding: 0.25rem 0 1rem;
+        }
+
+        @media (max-width: 1080px) {
+            .hero,
+            .nav-grid,
+            .metric-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .app-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page-shell {
+                padding: 0.85rem;
+            }
+
+            .topbar,
+            .hero,
+            .panel,
+            .metric-grid,
+            .nav-grid,
+            .app-grid,
+            .mini-metric-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar,
+            .panel-heading,
+            .section-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .quick-nav,
+            .hero-actions,
+            .card-actions {
+                width: 100%;
+            }
+
+            .quick-nav a,
+            .hero-actions .button,
+            .card-actions .button {
+                width: 100%;
+            }
+
+            .topbar {
+                position: static;
+            }
+
+            .panel,
+            .metric-card,
+            .app-card,
+            .nav-card {
+                border-radius: 22px;
+            }
+
+            .hero h1 {
+                max-width: 14ch;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto;
+            }
+
+            *,
+            *::before,
+            *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="page-shell">
+        <header class="topbar">
+            <a class="brand" href="#">
+                <span class="brand-mark">CD</span>
+                <span class="brand-copy">
+                    <span class="eyebrow">Internal Toolkit</span>
+                    <strong>CDTW Apps</strong>
+                </span>
+            </a>
+
+            <nav class="quick-nav" aria-label="Sections">
+                <a href="#create">Create</a>
+                <a href="#support">Support</a>
+                <a href="#view">View</a>
+                <a href="#convert">Convert</a>
+            </nav>
+        </header>
+
+        <main class="content-stack">
+         
+
+            <section class="metric-grid" aria-label="Overview">
+                <article class="metric-card">
+                    <span class="metric-label">Create</span>
+                    <strong class="metric-value">3</strong>
+                    <p class="metric-copy">Build signatures, short links, and QR codes fast.</p>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Support</span>
+                    <strong class="metric-value">3</strong>
+                    <p class="metric-copy">Route feedback, customer concerns, and IT requests.</p>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">View</span>
+                    <strong class="metric-value">2</strong>
+                    <p class="metric-copy">Open displays and internal reference information.</p>
+                </article>
+                <article class="metric-card">
+                    <span class="metric-label">Convert</span>
+                    <strong class="metric-value">2</strong>
+                    <p class="metric-copy">Handle image conversion and parts pricing in one stop.</p>
+                </article>
+            </section>
+
+            <section class="panel">
+                <div class="panel-heading">
+                    <div>
+                        <p class="eyebrow">Quick Access</p>
+                        <h2>Choose a workspace</h2>
+                    </div>
+                    <p class="panel-copy">Use the section shortcuts below if you already know what kind of tool you need.</p>
+                </div>
+
+                <div class="nav-grid">
+                    <a class="nav-card" href="#create">
+                        <strong>Create</strong>
+                        <span>Signatures, short URLs, and QR tools.</span>
+                        <span>Open section</span>
+                    </a>
+                    <a class="nav-card" href="#support">
+                        <strong>Support</strong>
+                        <span>Feedback, incident reporting, and IT requests.</span>
+                        <span>Open section</span>
+                    </a>
+                    <a class="nav-card" href="#view">
+                        <strong>View</strong>
+                        <span>Displays and internal reference dashboards.</span>
+                        <span>Open section</span>
+                    </a>
+                    <a class="nav-card" href="#convert">
+                        <strong>Convert</strong>
+                        <span>Utilities for images and pricing workflows.</span>
+                        <span>Open section</span>
+                    </a>
+                </div>
+            </section>
+
+            <section class="section" id="create">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Create</p>
+                        <h2>Build and generate</h2>
+                        <p class="section-kicker">For quick output tasks that help the team create something ready to use.</p>
+                    </div>
+                    <span class="section-pill">3 apps</span>
+                </div>
+
+                <div class="app-grid">
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">ES</span>
+                            <span class="app-tag">Create</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>Email Signature</h3>
+                            <p>Generate clean, consistent email signatures without manual formatting.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/signature">Open app</a>
+                        </div>
+                    </article>
+
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">SU</span>
+                            <span class="app-tag">Create</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>SURL</h3>
+                            <p>Create short, shareable links for quick communication and cleaner messaging.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/surl">Open app</a>
+                        </div>
+                    </article>
+
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">QR</span>
+                            <span class="app-tag">Create</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>QRCode Turtle</h3>
+                            <p>Turn links and content into QR codes that are ready for print or display.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/qr-code-turtle">Open app</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="section" id="support">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Support</p>
+                        <h2>Report and request</h2>
+                        <p class="section-kicker">For internal support workflows, issue reporting, and team feedback.</p>
+                    </div>
+                    <span class="section-pill">3 apps</span>
+                </div>
+
+                <div class="app-grid">
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">ESP</span>
+                            <span class="app-tag">Support</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>Employee Satisfaction Program</h3>
+                            <p>Collect anonymous feedback and surface team concerns in a safer, simpler way.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/esp">Open app</a>
+                        </div>
+                    </article>
+
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">CIS</span>
+                            <span class="app-tag">Support</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>FCTCI-CIS</h3>
+                            <p>Report customer issues clearly so the right people can review and act quickly.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/fctci-cis">Open app</a>
+                        </div>
+                    </article>
+
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">IT</span>
+                            <span class="app-tag">Support</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>IT Support</h3>
+                            <p>Send hardware, software, and access requests to the IT team without chasing emails.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/it-support">Open app</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="section" id="view">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">View</p>
+                        <h2>Open live references</h2>
+                        <p class="section-kicker">For information-heavy tools that are mainly meant to be viewed and shared.</p>
+                    </div>
+                    <span class="section-pill">2 apps</span>
+                </div>
+
+                <div class="app-grid">
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">TV</span>
+                            <span class="app-tag">View</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>TV Displays</h3>
+                            <p>Launch the display layouts used for in-store parts and service advertising screens.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary compact" href="/display/parts">Parts</a>
+                            <a class="button ghost compact" href="/display/service">Service</a>
+                        </div>
+                    </article>
+
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">EX</span>
+                            <span class="app-tag">View</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>Extension List</h3>
+                            <p>Check the internal employee extension list without digging through shared documents.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/extension-list">Open app</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <section class="section" id="convert">
+                <div class="section-header">
+                    <div>
+                        <p class="eyebrow">Convert</p>
+                        <h2>Utility tools</h2>
+                        <p class="section-kicker">For quick file and pricing conversions that support day-to-day work.</p>
+                    </div>
+                    <span class="section-pill">2 apps</span>
+                </div>
+
+                <div class="app-grid">
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">HJ</span>
+                            <span class="app-tag">Convert</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>HEIC to JPG Converter</h3>
+                            <p>Convert Apple photo uploads into more compatible JPG files in a couple of clicks.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/heic-to-jpg">Open app</a>
+                        </div>
+                    </article>
+
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">MC</span>
+                            <span class="app-tag">Convert</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>Margin Calculator</h3>
+                            <p>Work out parts pricing quickly when you need a margin number without extra spreadsheets.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/margin">Open app</a>
+                        </div>
+                    </article>
+                    <article class="app-card">
+                        <div class="app-head">
+                            <span class="app-mark">PLM</span>
+                            <span class="app-tag">Convert</span>
+                        </div>
+                        <div class="app-copy">
+                            <h3>Parts Label Maker</h3>
+                            <p>Use exported data from Excede to generate pricing labels.</p>
+                        </div>
+                        <div class="card-actions">
+                            <a class="button primary" href="/margin">Open app</a>
+                        </div>
+                    </article>
+                </div>
+            </section>
+
+            <p class="footer-note">CDTW Apps now shares the same visual system as the Client File Portal and Parts Label Maker.</p>
+        </main>
+    </div>
+</body>
+</html>
